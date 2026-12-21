@@ -35,7 +35,7 @@
 const layer=document.getElementById('petals');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<24;i++){const p=document.createElement('i');p.className='petal';p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(12+Math.random()*17)+'s';p.style.animationDelay=(-Math.random()*25)+'s';p.style.setProperty('--drift',(Math.random()*150-75)+'px');p.style.opacity=(.25+Math.random()*.5);p.style.transform='scale('+(0.55+Math.random()*.8)+')';layer.appendChild(p)}}
 const audio=document.getElementById('melody');audio.volume=0.28;
 const startMelody=()=>audio.play().catch(error=>{if(error.name!=='NotAllowedError')console.error('Background music could not be played.',error)});
-const interactionEvents=['pointerdown','pointerup','touchstart','touchend','click','keydown'];
+const interactionEvents=['pointerdown','pointerup','touchstart','touchend','click','keydown','scroll'];
 const resumeOnInteraction=()=>{if(audio.paused)startMelody()};
 const removeInteractionListeners=()=>interactionEvents.forEach(event=>window.removeEventListener(event,resumeOnInteraction));
 audio.addEventListener('play',removeInteractionListeners,{once:true});
