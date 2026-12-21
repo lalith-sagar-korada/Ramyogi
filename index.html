@@ -18,14 +18,11 @@
 .gallery-grid img:first-child{grid-row:auto}
 .gallery-grid img:nth-child(n+3){grid-column:1/-1;aspect-ratio:16/9}
 .gallery-grid img:last-child{grid-column:1/-1}
-.music-toggle{position:fixed;right:18px;bottom:18px;z-index:21;border:1px solid var(--gold2);border-radius:999px;background:var(--wine);color:var(--cream);padding:11px 16px;font:500 13px 'DM Sans',sans-serif;box-shadow:0 3px 12px #35101f55;cursor:pointer}
-.music-toggle:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
-.music-toggle:disabled{cursor:not-allowed;opacity:.8}
+@media(max-width:700px){.gallery-grid{grid-template-columns:1fr;gap:16px}.gallery-grid img{height:auto;aspect-ratio:auto;object-fit:contain}.gallery-grid img:nth-child(n+3),.gallery-grid img:last-child{grid-column:auto;aspect-ratio:auto}}
 </style></head>
 <body>
 <div class="petals" id="petals" aria-hidden="true"></div>
-<audio id="melody" src="assets/weddingmusic[1].mp3" loop preload="none"></audio>
-<button class="music-toggle" id="music-toggle" type="button" aria-label="Play background music" aria-pressed="false">♫ Play music</button>
+<audio id="melody" src="assets/weddingmusic[1].mp3" loop preload="auto"></audio>
 <header class="hero" id="top"><div class="hero-inner"><div class="ganesha">ॐ</div><div class="eyebrow">With the blessings of the Almighty</div><div class="ornament">❧ &nbsp; ✦ &nbsp; ❧</div><p class="hero-sub">Together with our families</p><h1>Sai Ramya<br><span class="amp">&</span><br>Yogeeshwar</h1><p class="hero-sub">invite you to celebrate the beginning of forever</p><div class="hero-date">THURSDAY &nbsp;·&nbsp; 31 DECEMBER 2026</div></div><div class="scroll">SCROLL TO EXPLORE &nbsp; ↓</div></header>
 <section class="section intro"><div class="eyebrow">॥ श्री गणेशाय नमः ॥</div><div class="divider">✧</div><h2 class="telugu">శుభమస్తు</h2><p class="copy">With the divine blessings of our elders and the love of our family and friends, we joyfully invite you to be part of a sacred union, woven with tradition, devotion and everlasting love.</p><div class="divider">❀</div><div class="couple-names">Sai Ramya <i class="amp">&</i> Yogeeshwar</div><p class="eyebrow">A new chapter · A timeless promise</p></section>
 <section class="portrait-band"><img src="assets/together-at-temple.webp" alt="Sai Ramya and Yogeeshwar at a temple"><div class="caption"><div class="eyebrow">A moment blessed by tradition</div><h3>Rooted in<br>tradition</h3><p>In the presence of the divine, two hearts and two families come together in a bond for a lifetime.</p><div class="ornament">❧ ✦ ❧</div></div></section>
@@ -36,13 +33,12 @@
 <script>
 // Soft rose-petal drift; respects reduced-motion preferences.
 const layer=document.getElementById('petals');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<24;i++){const p=document.createElement('i');p.className='petal';p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(12+Math.random()*17)+'s';p.style.animationDelay=(-Math.random()*25)+'s';p.style.setProperty('--drift',(Math.random()*150-75)+'px');p.style.opacity=(.25+Math.random()*.5);p.style.transform='scale('+(0.55+Math.random()*.8)+')';layer.appendChild(p)}}
-// Attempt autoplay, and provide a visible control because browsers may require a user gesture.
-const audio=document.getElementById('melody');const musicButton=document.getElementById('music-toggle');audio.volume=0.28;
-const updateMusicButton=()=>{const playing=!audio.paused;musicButton.textContent=playing?'♫ Pause music':'♫ Play music';musicButton.setAttribute('aria-label',playing?'Pause background music':'Play background music');musicButton.setAttribute('aria-pressed',String(playing))};
-const startMelody=()=>audio.play().catch(updateMusicButton);
-musicButton.addEventListener('click',()=>audio.paused?startMelody():audio.pause());
-audio.addEventListener('play',updateMusicButton);audio.addEventListener('pause',updateMusicButton);
-audio.addEventListener('error',()=>{musicButton.textContent='Music unavailable';musicButton.setAttribute('aria-label','Background music unavailable');musicButton.disabled=true});
-const resumeOnInteraction=event=>{if(musicButton.contains(event.target))return;['pointerdown','keydown','touchstart'].forEach(evt=>window.removeEventListener(evt,resumeOnInteraction));startMelody()};
-startMelody();['pointerdown','keydown','touchstart'].forEach(evt=>window.addEventListener(evt,resumeOnInteraction,{passive:true}));
+const audio=document.getElementById('melody');audio.volume=0.28;
+const startMelody=()=>audio.play().catch(error=>{if(error.name!=='NotAllowedError')console.error('Background music could not be played.',error)});
+const interactionEvents=['pointerdown','keydown','touchstart'];
+const resumeOnInteraction=()=>{interactionEvents.forEach(event=>window.removeEventListener(event,resumeOnInteraction));startMelody()};
+audio.addEventListener('play',()=>interactionEvents.forEach(event=>window.removeEventListener(event,resumeOnInteraction)),{once:true});
+audio.addEventListener('error',()=>console.error('Background music could not be loaded.',audio.error));
+interactionEvents.forEach(event=>window.addEventListener(event,resumeOnInteraction,{passive:true}));
+if(document.readyState==='complete')startMelody();else window.addEventListener('load',startMelody,{once:true});
 </script></body></html>
